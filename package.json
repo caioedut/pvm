@@ -1,6 +1,6 @@
 {
   "name": "pvm",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "PHP Version Manager for Windows",
   "author": "CaioEduT",
   "repository": "https://github.com/caioedut/pvm",
