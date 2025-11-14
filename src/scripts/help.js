@@ -5,6 +5,7 @@ module.exports = () => {
     { action: 'version', description: `Current 'pvm-cli' version.` },
     { action: 'dir', description: 'Open PHP directory.' },
     { action: 'list', description: 'List installed PHP versions.' },
+    { action: 'list-remote', description: 'List remote PHP versions.' },
     { action: 'install <version>', description: 'Install a PHP version.' },
     { action: 'uninstall <version>', description: 'Uninstall a PHP version.' },
     { action: 'use <version>', description: 'Change PHP version.' },
