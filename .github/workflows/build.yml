@@ -1,0 +1,65 @@
+name: Build
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress
+        shell: pwsh
+
+      - name: Create .env file
+        shell: pwsh
+        run: |
+          @"
+          CHOCO_API_KEY=${{ secrets.CHOCO_API_KEY }}
+          "@ | Out-File -Encoding utf8 .env
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 14.x
+      - name: Install dependencies
+        run: yarn install
+
+      - name: Run build script
+        run: yarn build
+
+      - name: Run setup script
+        run: yarn setup
+
+      - name: Run choco script
+        run: yarn choco
+
+      - name: Get version from package.json
+        id: get_version
+        shell: pwsh
+        run: |
+          $version = node -p "require('./package.json').version"
+          echo "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Create tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "v${{ env.VERSION }}" -m "Release v${{ env.VERSION }}"
+          git push origin "v${{ env.VERSION }}"
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: 'v${{ env.VERSION }}'
+          generate_release_notes: true
+          files: |
+            bin/pvm-setup.exe
