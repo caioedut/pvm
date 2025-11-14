@@ -39,6 +39,24 @@ module.exports = async (args) => {
         }
       } catch (err) {}
     }
+
+    try {
+      const { data: html } = await axios.get(`https://windows.php.net/downloads/releases/archives/`);
+
+      const regex = new RegExp(`php-[\\d.]+-Win32[^.]*\\.zip`, 'gi');
+
+      const archives = (html.match(regex) || []).filter((value, index, array) => array.indexOf(value) === index);
+
+      for (const archive of archives) {
+        const versionMatch = archive.match(/^php-([\d.]+)-Win32/i);
+        if (versionMatch && versionMatch[1]) {
+          const itemVersion = versionMatch[1];
+          if (!versions[itemVersion]) {
+            versions[itemVersion] = `https://windows.php.net/downloads/releases/archives/${archive}`;
+          }
+        }
+      }
+    } catch (err) {}
   }
 
   // Version match
